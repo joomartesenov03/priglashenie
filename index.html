@@ -1,0 +1,443 @@
+﻿<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Жылуу жолугушууга чакыруу ✨</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg1: #090d16;
+      --bg2: #171936;
+      --accent1: #38bdf8;
+      --accent2: #f472b6;
+      --accent3: #34d399;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+    }
+    body {
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), #0f172a);
+      background-size: 220% 220%;
+      animation: bgShift 14s ease infinite;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .glow {
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow.one { background: var(--accent1); top: -80px; left: -80px; animation: floatA 9s ease-in-out infinite; }
+    .glow.two { background: var(--accent2); bottom: -90px; right: -70px; animation: floatB 11s ease-in-out infinite; }
+    @keyframes floatA {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(35px, 25px); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translate(0, 0); }
+      50% { transform: translate(-30px, -25px); }
+    }
+    canvas#fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+    }
+    .card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 30px 26px;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      color: #7dd3fc;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent3);
+      box-shadow: 0 0 10px var(--accent3);
+    }
+    .edit-btn {
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .edit-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: linear-gradient(120deg, rgba(56, 189, 248, 0.12), rgba(244, 114, 182, 0.12));
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .avatar-orb {
+      width: 64px;
+      height: 64px;
+      min-width: 64px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8, #f472b6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 12px 28px rgba(244, 114, 182, 0.25);
+    }
+    .vibe-title { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .vibe-sub { font-size: 13px; color: var(--muted); line-height: 1.45; }
+    h1 {
+      font-size: 27px;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.65;
+      margin-bottom: 18px;
+    }
+    .note-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-left: 3px solid var(--accent2);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 22px;
+      font-size: 14px;
+      line-height: 1.58;
+      color: #f1f5f9;
+    }
+    .sec-label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+    .formats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .fmt-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 13px;
+      padding: 12px 13px;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .fmt-btn:hover { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.55); }
+    .fmt-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(244, 114, 182, 0.2));
+      border-color: var(--accent1);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.14);
+    }
+    .dt-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    input, .wish-input {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, .wish-input:focus { border-color: var(--accent1); }
+    .wish-input { margin-bottom: 20px; }
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      min-height: 50px;
+    }
+    #yesBtn {
+      flex: 1;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.28);
+      transition: 0.2s;
+    }
+    #yesBtn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    #noBtn {
+      background: rgba(51, 65, 85, 0.85);
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: 0.15s;
+      white-space: nowrap;
+    }
+    .result {
+      display: none;
+      margin-top: 22px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      border-radius: 18px;
+      padding: 18px;
+      animation: popIn 0.3s ease;
+    }
+    .result.show { display: block; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .copy-btn {
+      margin-top: 12px;
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 15px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    [contenteditable="true"] {
+      outline: 1px dashed rgba(56, 189, 248, 0.7);
+      border-radius: 6px;
+      padding: 2px 4px;
+    }
+    @media (max-width: 520px) {
+      .formats, .dt-row { grid-template-columns: 1fr; }
+      h1 { font-size: 23px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow one"></div>
+  <div class="glow two"></div>
+  <canvas id="fxCanvas"></canvas>
+
+  <main class="card">
+    <div class="top-bar">
+      <div class="chip">
+        <span class="dot"></span>
+        <span>жакшы маанай · эч кандай шашылыш жок</span>
+      </div>
+      <button class="edit-btn" id="editBtn" type="button">✏️ Текстти өзгөртүү</button>
+    </div>
+
+    <div class="hero-visual">
+      <div class="avatar-orb" id="orbIcon">☕✨</div>
+      <div>
+        <div class="vibe-title" id="vibeTitle">Кичинекей жылуу чакыруу</div>
+        <div class="vibe-sub" id="vibeSub">Тынч, жагымдуу чөйрөдө сүйлөшүп, жакыныраак таанышуу үчүн сонун учур</div>
+      </div>
+    </div>
+
+    <h1 id="titleText">Салам! Бир аз убакыт бөлүп, чогуу жолугалыбы?</h1>
+    <p class="subtitle" id="subText">
+      Таанышканыбызга кубанычтамын. Күнүмдүк чуркоолордон бир аз тыныгып, сага ыңгайлуу убакта чогуу бир чыны кофе же чай ичип, жай отуруп сүйлөшсөк кандай болот? Эч кандай кысым же расмийлик жок — жөн гана жагымдуу маек.
+    </p>
+
+    <div class="note-box" id="noteText">
+      Убактың жана маанайың туура келсе, төмөндөн өзүңө жаккан вариантты тандап кой. Эгер башка күн же жер ыңгайлуу болсо, каалооңду жазып койсоң да болот.
+    </div>
+
+    <div class="sec-label">1. Кандай формат жагат?</div>
+    <div class="formats" id="formatGroup">
+      <button class="fmt-btn active" type="button" data-fmt="Жылуу кофе же чай ☕" data-orb="☕✨">Жылуу кофе же чай ☕</button>
+      <button class="fmt-btn" type="button" data-fmt="Кечки сейилдөө 🌆" data-orb="🌆💫">Кечки сейилдөө 🌆</button>
+      <button class="fmt-btn" type="button" data-fmt="Таттуу десерт же кино 🍰" data-orb="🍰🎬">Таттуу десерт же кино 🍰</button>
+      <button class="fmt-btn" type="button" data-fmt="Өзүңө жаккан жер ✨" data-orb="✨🌿">Өзүңө жаккан жер ✨</button>
+    </div>
+
+    <div class="sec-label">2. Сага ыңгайлуу күн жана убакыт</div>
+    <div class="dt-row">
+      <input type="date" id="dateInput" />
+      <input type="time" id="timeInput" value="18:00" />
+    </div>
+    <input class="wish-input" type="text" id="wishInput" placeholder="Кааласаң, жер же каалооңду жаз (мисалы: тынч жер болсо жакшы)" />
+
+    <div class="actions">
+      <button id="yesBtn" type="button">Ооба, чыгалы! 💚</button>
+      <button id="noBtn" type="button">Башка убакта 😅</button>
+    </div>
+
+    <div class="result" id="resultBox">
+      <div style="font-size:17px; font-weight:600; color:#6ee7b7;">Сонун! Жолугушуу билети даяр 🎉</div>
+      <p id="summaryText" style="margin-top:8px; line-height:1.58; color:#f1f5f9;"></p>
+      <button class="copy-btn" id="copyBtn" type="button">📋 Жоопту көчүрүү</button>
+      <span id="copiedMsg" style="margin-left:10px; font-size:13px; color:#6ee7b7;"></span>
+    </div>
+  </main>
+
+  <script>
+    let selectedFormat = "Жылуу кофе же чай ☕";
+    const noPhrases = [
+      "Башка убакта 😅",
+      "Балким кийинчерээк?",
+      "Бир чыны кофегечи? ☕",
+      "Жөн гана жакшы маек үчүн 😉",
+      "Макул деп эле койчу 😊"
+    ];
+    let noIdx = 0;
+
+    document.querySelectorAll(".fmt-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".fmt-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedFormat = btn.dataset.fmt;
+        document.getElementById("orbIcon").textContent = btn.dataset.orb || "☕✨";
+      });
+    });
+
+    const noBtn = document.getElementById("noBtn");
+    function moveNoBtn() {
+      noIdx = (noIdx + 1) % noPhrases.length;
+      noBtn.textContent = noPhrases[noIdx];
+      const pad = 24;
+      const maxX = Math.max(pad, window.innerWidth - noBtn.offsetWidth - pad);
+      const maxY = Math.max(pad, window.innerHeight - noBtn.offsetHeight - pad);
+      noBtn.style.position = "fixed";
+      noBtn.style.left = Math.floor(pad + Math.random() * (maxX - pad)) + "px";
+      noBtn.style.top = Math.floor(pad + Math.random() * (maxY - pad)) + "px";
+      noBtn.style.zIndex = "50";
+    }
+    noBtn.addEventListener("mouseenter", moveNoBtn);
+    noBtn.addEventListener("click", moveNoBtn);
+
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti() {
+      const colors = ["#38bdf8", "#f472b6", "#34d399", "#fbbf24", "#a78bfa"];
+      particles = Array.from({ length: 95 }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height / 2,
+        vx: (Math.random() - 0.5) * 11,
+        vy: -Math.random() * 11 - 3,
+        size: Math.random() * 7 + 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 1,
+        decay: Math.random() * 0.015 + 0.01
+      }));
+      requestAnimationFrame(tickParticles);
+    }
+
+    function tickParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.life -= p.decay;
+        if (p.life > 0) {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+        }
+      });
+      ctx.globalAlpha = 1;
+      particles = particles.filter(p => p.life > 0);
+      if (particles.length > 0) requestAnimationFrame(tickParticles);
+    }
+
+    document.getElementById("yesBtn").addEventListener("click", () => {
+      const d = document.getElementById("dateInput").value || "сага ыңгайлуу күн";
+      const t = document.getElementById("timeInput").value || "18:00";
+      const wish = document.getElementById("wishInput").value.trim();
+      const wishPart = wish ? ` Каалоо: ${wish}.` : "";
+      const msg = `Макул! Жолугушуу: ${selectedFormat}, күнү: ${d}, сааты: ${t}.${wishPart} Сонун маанай менен күтөм! 😊`;
+      document.getElementById("summaryText").textContent = msg;
+      document.getElementById("resultBox").classList.add("show");
+      noBtn.style.display = "none";
+      launchConfetti();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      const text = document.getElementById("summaryText").textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        document.getElementById("copiedMsg").textContent = "Көчүрүлдү!";
+      });
+    });
+
+    let editing = false;
+    document.getElementById("editBtn").addEventListener("click", () => {
+      editing = !editing;
+      ["vibeTitle", "vibeSub", "titleText", "subText", "noteText"].forEach(id => {
+        document.getElementById(id).contentEditable = editing ? "true" : "false";
+      });
+      document.getElementById("editBtn").textContent = editing ? "✅ Өзгөртүүнү бүтүрүү" : "✏️ Текстти өзгөртүү";
+    });
+  </script>
+</body>
+</html>
